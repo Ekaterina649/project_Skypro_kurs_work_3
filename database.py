@@ -59,6 +59,7 @@ class DatabaseManager:
                             title VARCHAR(200) NOT NULL,
                             salary_from INTEGER,
                             salary_to INTEGER,
+                            url_vacancies VARCHAR(200),
                             currency VARCHAR(10),
                             experience VARCHAR(100),
                             requirement TEXT
