@@ -140,7 +140,7 @@ class DBManager:
         cursor = conn.cursor()
         try:
             cursor.execute(
-                """SELECT vacancies.title,vacancies.salary_from, vacancies.salary_to, employers.name
+                """SELECT vacancies.title,vacancies.salary_from, vacancies.salary_to, vacancies.url, employers.name
                             FROM vacancies
                             LEFT JOIN employers USING (employer_id)"""
             )
@@ -190,19 +190,18 @@ class DBManager:
         try:
             cursor.execute(
                 """
-                              SELECT * 
+                             SELECT vacancies.title,vacancies.salary_from, vacancies.salary_to, vacancies.url, employers.name
                                 FROM vacancies
+                                LEFT JOIN employers USING (employer_id)
                                 WHERE (salary_from + salary_to) / 2 > (
-                                    SELECT AVG((salary_from + salary_to) / 2)
-                                    FROM vacancies 
-                                    WHERE salary_from IS NOT NULL AND salary_to IS NOT NULL
-                                )
-                                AND salary_from IS NOT NULL AND salary_to IS NOT NULL
+                                SELECT AVG((salary_from + salary_to) / 2)
+                                FROM vacancies 
+                                WHERE salary_from IS NOT NULL AND salary_to IS NOT NULL
+                                )AND salary_from IS NOT NULL AND salary_to IS NOT NULL
                            """
             )
 
-            result = cursor.fetchone()
-            return round(result[0], 2) if result and result[0] else 0.0
+            return cursor.fetchall()
 
         except Exception as e:
             print(f"Ошибка при получении данных: {e}")
@@ -215,21 +214,21 @@ class DBManager:
         """
         Получение списка всех вакансий, в названии которых содержатся переданные слова
         """
-
         conn = self.get_connection()
         cursor = conn.cursor()
 
         try:
             cursor.execute(
-                """SELECT * FROM vacancies
-                            JOIN employers e ON vacancies.employer_id = e.employer_id
-                            WHERE LOWER(vacancies.title) LIKE LOWER('%группы%')
-                                  """,
-                (f"%{keyword}%",),
+                """SELECT vacancies.*, employers.name as company_name 
+                   FROM vacancies
+                   JOIN employers ON vacancies.employer_id = employers.employer_id
+                   WHERE LOWER(vacancies.title) LIKE LOWER(%s)
+                   OR LOWER(vacancies.requirement) LIKE LOWER(%s)
+                """,
+                (f"%{keyword}%", f"%{keyword}%"),
             )
 
-            result = cursor.fetchone()
-            return round(result[0], 2) if result and result[0] else 0.0
+            return cursor.fetchall()  # ← ВОТ ИСПРАВЛЕНИЕ!
 
         except Exception as e:
             print(f"Ошибка при получении данных: {e}")

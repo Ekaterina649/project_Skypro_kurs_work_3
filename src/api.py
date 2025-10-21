@@ -65,7 +65,3 @@ class APIHH:
 
         return employers_data
 
-
-"""data_1 = APIHH()
-employers_data = data_1.get_all_employers_data(COMPANIES_2)
-print(employers_data)"""
