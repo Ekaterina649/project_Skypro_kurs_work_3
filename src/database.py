@@ -1,9 +1,10 @@
 import psycopg2
-from config import DB_CONFIG
+
+from src.config import DB_CONFIG
+
 
 class DatabaseManager:
     """Класс для управления базой данных"""
-
 
     def __init__(self, config: dict):
         """
@@ -12,18 +13,18 @@ class DatabaseManager:
         self.config = config
 
     def create_db(self) -> None:
+        """Создание базы данных"""
         try:
             conn = psycopg2.connect(
-                host=self.config['host'],
-                database=self.config['dbname'],
-                user=self.config['user'],
-                password=self.config['152315'],
-                port=self.config['port'],
+                host=self.config["host"],
+                database="postgres",
+                user=self.config["user"],
+                password=self.config["password"],
+                port=self.config["port"],
             )
-
+            conn.autocommit = True
             cursor = conn.cursor()
-            cursor.execute("SELECT 1 FROM pg_catalog.pg_database WHERE datname = %s",
-                           (self.config['dbname'],))
+            cursor.execute("SELECT 1 FROM pg_catalog.pg_database WHERE datname = %s", (self.config["dbname"],))
             exists = cursor.fetchone()
 
             if not exists:
@@ -43,28 +44,33 @@ class DatabaseManager:
         try:
             with psycopg2.connect(**self.config) as conn:
                 with conn.cursor() as cur:
-                    cur.execute("""
+                    cur.execute(
+                        """
                         CREATE TABLE IF NOT EXISTS employers(
                             employer_id INTEGER PRIMARY KEY,
                             name VARCHAR(200) NOT NULL,
                             url VARCHAR(200),
                             description TEXT
                         )
-                    """)
+                    """
+                    )
 
-                    cur.execute("""
-                        CREATE TABLE IF NOT EXISTS vacancies(
+                    cur.execute(
+                        """
+                                CREATE TABLE IF NOT EXISTS vacancies (
                             vacancy_id INTEGER PRIMARY KEY,
                             employer_id INTEGER REFERENCES employers(employer_id),
-                            title VARCHAR(200) NOT NULL,
+                            title VARCHAR(255) NOT NULL,
                             salary_from INTEGER,
                             salary_to INTEGER,
-                            url_vacancies VARCHAR(200),
                             currency VARCHAR(10),
+                            url VARCHAR(255),
+                            requirement TEXT,
                             experience VARCHAR(100),
-                            requirement TEXT
-                        )
-                    """)
+                            employment VARCHAR(100)
+                                )
+                    """
+                    )
 
             print("Таблицы созданы успешно")
 
@@ -75,6 +81,9 @@ class DatabaseManager:
 def setup_database() -> DatabaseManager:
     """
     Настройка базы данных - создание БД и таблиц
+
+    Returns:
+        DatabaseManager: Объект для управления БД
     """
     db_manager = DatabaseManager(DB_CONFIG)
     db_manager.create_db()
