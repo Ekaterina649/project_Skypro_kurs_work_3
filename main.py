@@ -1,4 +1,4 @@
-from src.api import APIHH
+from src.api import HHAPI
 from src.config import COMPANIES, DB_CONFIG
 from src.database import setup_database
 from src.db_manager import DBManager
@@ -13,7 +13,7 @@ def main():
     setup_database()
 
     print("2. Получение данных с hh.ru")
-    data = APIHH()
+    data = HHAPI()
     employers_data = data.get_all_employers_data(COMPANIES)
 
     print("3. Загрузка данных в БД")
