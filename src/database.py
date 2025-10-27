@@ -4,16 +4,14 @@ from src.config import DB_CONFIG
 
 
 class DatabaseManager:
-    """Класс для управления базой данных"""
+    """Класс для управления базой данных."""
 
-    def __init__(self, config: dict):
-        """
-        Инициализация менеджера базы данных
-        """
+    def __init__(self, config: dict) -> None:
+        """Инициализация менеджера базы данных."""
         self.config = config
 
     def create_db(self) -> None:
-        """Создание базы данных"""
+        """Создание базы данных."""
         try:
             conn = psycopg2.connect(
                 host=self.config["host"],
@@ -24,6 +22,7 @@ class DatabaseManager:
             )
             conn.autocommit = True
             cursor = conn.cursor()
+
             cursor.execute("SELECT 1 FROM pg_catalog.pg_database WHERE datname = %s", (self.config["dbname"],))
             exists = cursor.fetchone()
 
@@ -39,14 +38,15 @@ class DatabaseManager:
         except Exception as e:
             print(f"Ошибка при создании базы данных: {e}")
 
-    def create_tables(self):
-        """Создание таблиц в базе данных"""
+    def create_tables(self) -> None:
+        """Создание таблиц в базе данных."""
         try:
             with psycopg2.connect(**self.config) as conn:
                 with conn.cursor() as cur:
+                    # Таблица employers
                     cur.execute(
                         """
-                        CREATE TABLE IF NOT EXISTS employers(
+                        CREATE TABLE IF NOT EXISTS employers (
                             employer_id INTEGER PRIMARY KEY,
                             name VARCHAR(200) NOT NULL,
                             url VARCHAR(200),
@@ -55,9 +55,10 @@ class DatabaseManager:
                     """
                     )
 
+                    # Таблица vacancies
                     cur.execute(
                         """
-                                CREATE TABLE IF NOT EXISTS vacancies (
+                        CREATE TABLE IF NOT EXISTS vacancies (
                             vacancy_id INTEGER PRIMARY KEY,
                             employer_id INTEGER REFERENCES employers(employer_id),
                             title VARCHAR(255) NOT NULL,
@@ -68,7 +69,7 @@ class DatabaseManager:
                             requirement TEXT,
                             experience VARCHAR(100),
                             employment VARCHAR(100)
-                                )
+                        )
                     """
                     )
 
@@ -80,7 +81,7 @@ class DatabaseManager:
 
 def setup_database() -> DatabaseManager:
     """
-    Настройка базы данных - создание БД и таблиц
+    Настройка базы данных - создание БД и таблиц.
 
     Returns:
         DatabaseManager: Объект для управления БД

@@ -2,6 +2,9 @@ from src.db_manager import DBManager
 
 
 def user_interface(db_manager: DBManager) -> None:
+    """
+    Функция для взаимодействия с пользователем
+    """
     while True:
         print("Выберите действие: ")
         print(
@@ -90,11 +93,9 @@ def user_interface(db_manager: DBManager) -> None:
 
                 continue
 
-            # Исправленная распаковка - используем индексы
-
             for vacancy in data:
                 title = vacancy[2]
-                company = vacancy[10]  # company_name из запроса
+                company = vacancy[10]
                 salary_from = vacancy[3]
                 salary_to = vacancy[4]
                 url = vacancy[6]
@@ -115,6 +116,7 @@ def user_interface(db_manager: DBManager) -> None:
         else:
             print("Неверный выбор. Попробуйте еще раз.")
             continue
+
 
 def get_vacancy_ending(count: int) -> str:
     """

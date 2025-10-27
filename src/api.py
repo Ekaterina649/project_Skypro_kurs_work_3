@@ -1,18 +1,17 @@
-from typing import Dict, List, Optional
+from typing import Optional
 
 import requests
 
 
-class APIHH:
+class HHAPI:
     """Модуль для взаимодействия с API hh.ru"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.base_url = "https://api.hh.ru/"
 
-    def get_employer_info(self, employer_id: int) -> Optional[Dict]:
-        """Получение информации о работодателе"""
+    def get_employer_info(self, employer_id: int) -> Optional[dict]:
+        """Получение информации о работодателе."""
         try:
-
             url = f"{self.base_url}employers/{employer_id}"
             response = requests.get(url)
             response.raise_for_status()
@@ -21,8 +20,8 @@ class APIHH:
             print(f"Ошибка при получении данных работодателя {employer_id}: {e}")
             return None
 
-    def get_employer_vacancies(self, employer_id: int) -> List[Dict]:
-        """Получение вакансий работодателя"""
+    def get_employer_vacancies(self, employer_id: int) -> list[dict]:
+        """Получение вакансий работодателя."""
         vacancies = []
         page = 0
         per_page = 100
@@ -35,21 +34,18 @@ class APIHH:
                 response.raise_for_status()
                 data = response.json()
 
-                items = data.get("items", [])
-                for item in items:
-                    vacancies.append(item)
+                vacancies.extend(data.get("items", []))
 
                 if page >= data.get("pages", 1) - 1:
                     break
                 page += 1
         except requests.RequestException as e:
             print(f"Ошибка при получении вакансий работодателя {employer_id}: {e}")
+
         return vacancies
 
-    def get_all_employers_data(self, companies: List[Dict]) -> Dict:
-        """
-        Получение данных всех работодателей и их вакансий"""
-
+    def get_all_employers_data(self, companies: list[dict]) -> dict:
+        """Получение данных всех работодателей и их вакансий."""
         employers_data = {}
 
         for company in companies:
@@ -64,4 +60,3 @@ class APIHH:
                 print(f"Получено {len(vacancies)} вакансий для {company['name']}")
 
         return employers_data
-
